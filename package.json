@@ -1,0 +1,49 @@
+{
+  "name": "m3u-doctor",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI to validate, clean, deduplicate, probe, and EPG-match M3U/M3U8 playlists and XMLTV guides.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "m3u-doctor": "./bin/m3u-doctor.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node bin/m3u-doctor.mjs stats examples/sample.m3u && node bin/m3u-doctor.mjs validate examples/sample.m3u"
+  },
+  "keywords": [
+    "m3u",
+    "m3u8",
+    "iptv",
+    "xmltv",
+    "epg",
+    "hls",
+    "playlist",
+    "homelab",
+    "cli",
+    "validator",
+    "cleaner"
+  ],
+  "author": "Samuel Binisti <samuel.binisti@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hunchobtw/m3u-doctor.git"
+  },
+  "homepage": "https://github.com/hunchobtw/m3u-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/hunchobtw/m3u-doctor/issues"
+  }
+}

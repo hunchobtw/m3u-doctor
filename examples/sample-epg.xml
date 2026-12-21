@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv generator-info-name="m3u-doctor-sample">
+  <channel id="blender.bbb.hd">
+    <display-name>Big Buck Bunny</display-name>
+    <display-name>Blender Open Movie 1</display-name>
+  </channel>
+  <channel id="apple.bipbop.16x9">
+    <display-name>Apple BipBop HLS</display-name>
+  </channel>
+  <channel id="tears.of.steel.us">
+    <display-name>Tears of Steel</display-name>
+  </channel>
+  <channel id="sintel.cc">
+    <display-name>Sintel</display-name>
+  </channel>
+  <channel id="elephants.dream.cc">
+    <display-name>Elephants Dream</display-name>
+  </channel>
+  <programme start="20261221180000 +0000" stop="20261221190000 +0000" channel="blender.bbb.hd">
+    <title lang="en">Big Buck Bunny (CC-BY 3.0)</title>
+  </programme>
+  <programme start="20261221190000 +0000" stop="20261221200000 +0000" channel="apple.bipbop.16x9">
+    <title lang="en">HLS fMP4 Adaptive Bitrate Reference</title>
+  </programme>
+  <programme start="20261221200000 +0000" stop="20261221210000 +0000" channel="tears.of.steel.us">
+    <title lang="en">Tears of Steel (Blender Foundation)</title>
+  </programme>
+  <programme start="20261221210000 +0000" stop="20261221220000 +0000" channel="sintel.cc">
+    <title lang="en">Sintel Open Film</title>
+  </programme>
+</tv>

@@ -1,0 +1,9 @@
+#EXTM3U x-tvg-url="https://example.org/epg.xml"
+#EXTINF:-1 tvg-id="blender.bbb.hd" tvg-name="Big Buck Bunny 4K" tvg-logo="https://example.org/logos/bbb.png" group-title="Open Cinema",Big Buck Bunny 4K UHD
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="apple.bipbop.16x9" tvg-name="Apple BipBop HLS" tvg-logo="https://example.org/logos/bipbop.png" group-title="Reference Streams",Apple BipBop 1080p FHD
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Tears of Steel" tvg-logo="https://example.org/logos/tos.png" group-title="Open Cinema",US: Tears of Steel HD
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+#EXTINF:-1 tvg-id="sintel.cc" tvg-name="Sintel 4K" group-title="Animation",Sintel 4K HDR
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
