@@ -13,8 +13,8 @@ Everything runs **100% locally** on your machine. Your playlists and credentials
 ## Features
 
 - **`validate`** — Audits `#EXTM3U` syntax, UTF-8 BOM/CRLF pitfalls, mojibake & broken encodings (`U+FFFD`), duplicate URLs & channel names, missing `tvg-id` / `group-title`, and malformed URLs. Supports local files, `.gz`, `stdin`, and HTTP(S) URLs.
-- **`clean`** — Filters groups via include/exclude regex (`--filter-group`, `--exclude-group`), deduplicates by URL/name/both (`--dedupe`), sorts groups & channels (`--sort-groups`, `--sort-channels`), repairs Latin-1/UTF-8 mojibake, preserves `#EXTVLCOPT` / `#KODIPROP` directives, and optionally checks stream liveness (`--drop-dead`) with HTTP `HEAD` + ranged `GET` fallback.
-- **`epg-match`** — Parses `.xml` and gzipped `.xml.gz` XMLTV guides natively (no `libxml2` needed), computes exact & case-insensitive `tvg-id` coverage, ranks **fuzzy channel match suggestions**, and can export a repaired `.m3u` (`--write-fixed`).
+- **`clean`** — Filters groups via include/exclude regex (`--filter-group`, `--exclude-group`), deduplicates by URL/name/both (`--dedupe`), sorts groups & channels (`--sort-groups`, `--sort-channels`), repairs Latin-1/UTF-8 mojibake, preserves `#EXTVLCOPT` / `#KODIPROP` directives, optionally checks stream liveness (`--drop-dead`) with HTTP `HEAD` + ranged `GET` fallback, and exports ready-to-import **`.nativetv`** presets (`--export-nativetv`).
+- **`epg-match`** — Parses `.xml` and gzipped `.xml.gz` XMLTV guides natively (no `libxml2` needed), computes exact & case-insensitive `tvg-id` coverage, ranks **fuzzy channel match suggestions**, and can export a repaired `.m3u` (`--write-fixed`) or `.nativetv` preset (`--export-nativetv`).
 - **`stats`** — Generates instant ASCII bar charts and JSON telemetry by group, inferred resolution (`4K/UHD`, `1080p`, `720p`, `SD`), protocol (`https`/`http`/`rtsp`), stream container (`.m3u8`, `.ts`, VOD), and EPG/logo/catch-up coverage.
 - **Scriptable & CI-ready** — Every command supports `--json` and deterministic exit codes (`0` pass, `1` errors / `--strict` warnings).
 
@@ -105,6 +105,18 @@ Top Groups (3/3):
   Reference Streams  ██████████░░░░░░░░░░      1 ( 25.0%)
 ```
 
+### 5. Export a `.nativetv` preset for Native IPTV (Apple TV, iOS & macOS)
+```bash
+m3u-doctor clean raw.m3u \
+  --dedupe \
+  --sort-groups \
+  --export-nativetv living-room.nativetv \
+  --preset-name "Living Room TV" \
+  --epg-url "https://example.org/guide.xml.gz"
+```
+
+`--export-nativetv <out.nativetv>` also works with `validate` and `epg-match` (embedding the EPG-repaired M3U directly). It writes a schema v1 JSON file (`com.samuelbinisti.nativeiptv.preset`) containing `source` metadata and the cleaned `playlistM3U` — open it directly with Native IPTV on Mac, iPhone, or iPad (and sync via private E2EE iCloud to Apple TV 4K).
+
 ---
 
 ## Programmatic API (ESM)
@@ -112,7 +124,7 @@ Top Groups (3/3):
 You can also use `m3u-doctor` directly from Node.js scripts or Homelab cron jobs:
 
 ```js
-import { parseM3U, validateM3U, cleanM3U, matchEPG, computeStats } from 'm3u-doctor';
+import { parseM3U, validateM3U, cleanM3U, matchEPG, computeStats, buildNativeTVPreset } from 'm3u-doctor';
 
 const report = validateM3U(m3uString);
 const { output, stats } = await cleanM3U(m3uString, {
@@ -121,6 +133,10 @@ const { output, stats } = await cleanM3U(m3uString, {
   filterGroup: 'Sports|News'
 });
 const epg = matchEPG(output, xmltvString, { threshold: 0.7 });
+const preset = buildNativeTVPreset(epg.fixedM3U, {
+  presetName: 'Homelab TV',
+  epgUrl: 'https://example.org/guide.xml.gz'
+});
 ```
 
 ---
@@ -131,7 +147,7 @@ Once your playlist and XMLTV EPG are clean, you can load them directly into any 
 
 - **Zero publisher servers**: playlists and credentials stay in your local Apple Keychain / private E2EE iCloud.
 - **8 unified protocols**: M3U/M3U8 + XMLTV `.gz`, Xtream Codes, Plex, Jellyfin, Emby, SMBv3 NAS, WebDAV, FTP/DLNA.
-- **Need browser-based tools?** Try the free, 100% client-side web utilities at **[nativetv.app/tools/](https://nativetv.app/tools/)** (M3U Validator, EPG Matcher, XMLTV Timezone Shifter, HLS Stream Tester, M3U Converter).
+- **Need browser-based tools?** Try the 14 free, 100% client-side web utilities at **[nativetv.app/tools/](https://nativetv.app/tools/)** (M3U Validator, Merger & Editor, EPG Matcher, XMLTV Timezone Shifter, HLS Stream Tester, Catch-Up & Timeshift Tester, Apple TV 4K Codec Checker).
 
 *(Strict BYOP: `m3u-doctor` and Native IPTV are media utilities only and never provide, host, or recommend TV channels, streams, or playlists.)*
 

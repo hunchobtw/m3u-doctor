@@ -8,6 +8,7 @@ import { cleanM3U } from '../src/cleaner.mjs';
 import { matchEPG } from '../src/epg-matcher.mjs';
 import { computeStats } from '../src/stats.mjs';
 import { createStyler, renderBarChart } from '../src/format.mjs';
+import { buildNativeTVPreset, serializeNativeTVPreset } from '../src/nativetv-export.mjs';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
@@ -21,30 +22,36 @@ USAGE
 COMMANDS
   validate <file|url|->
       Validate EXTM3U syntax, duplicate URLs/names, missing tvg-id, and broken encodings.
-      Options: --strict, --json, --no-color
+      Options: --strict, --export-nativetv <out.nativetv>, --preset-name <name>, --epg-url <url>, --json, --no-color
 
   clean <file|url|-> [-o <clean.m3u>]
       Normalize, filter, deduplicate, sort, and optionally live-probe stream URLs.
       Options:
-        -o, --output <path>       Write cleaned playlist to file (defaults to stdout)
-        --dedupe                  Remove duplicate entries
-        --dedupe-by <mode>        Deduplication key: url (default), name, or both
-        --sort-groups             Sort entries alphabetically by group-title
-        --sort-channels           Sort channel titles alphabetically (within groups if --sort-groups)
-        --filter-group <regex>    Keep only matching group-title (case-insensitive regex)
-        --exclude-group <regex>   Drop matching group-title (case-insensitive regex)
-        --no-fix-encoding         Disable automatic UTF-8 mojibake repair
-        --drop-dead               Probe streams with HTTP HEAD (ranged GET fallback) and drop dead URLs
-        --timeout <ms>            Per-stream probe timeout in ms (default: 3000)
-        --concurrency <n>         Parallel stream probes (default: 10)
-        --json                    Emit summary report as JSON (requires -o for playlist)
+        -o, --output <path>            Write cleaned playlist to file (defaults to stdout)
+        --export-nativetv <out>        Export a Native IPTV v1 .nativetv JSON preset file
+        --preset-name <name>           Custom source name inside the .nativetv preset
+        --epg-url <url>                Optional XMLTV EPG URL embedded in the .nativetv preset
+        --dedupe                       Remove duplicate entries
+        --dedupe-by <mode>             Deduplication key: url (default), name, or both
+        --sort-groups                  Sort entries alphabetically by group-title
+        --sort-channels                Sort channel titles alphabetically (within groups if --sort-groups)
+        --filter-group <regex>         Keep only matching group-title (case-insensitive regex)
+        --exclude-group <regex>        Drop matching group-title (case-insensitive regex)
+        --no-fix-encoding              Disable automatic UTF-8 mojibake repair
+        --drop-dead                    Probe streams with HTTP HEAD (ranged GET fallback) and drop dead URLs
+        --timeout <ms>                 Per-stream probe timeout in ms (default: 3000)
+        --concurrency <n>              Parallel stream probes (default: 10)
+        --json                         Emit summary report as JSON (requires -o or --export-nativetv)
 
   epg-match <m3u> <xmltv.xml[.gz]>
       Audit tvg-id match rate against an XMLTV guide and suggest fuzzy channel matches.
       Options:
-        --threshold <0..1>        Minimum fuzzy similarity score (default: 0.65)
-        --write-fixed <out.m3u>   Save a repaired M3U with suggested tvg-ids applied
-        --json                    Emit machine-readable JSON report
+        --threshold <0..1>             Minimum fuzzy similarity score (default: 0.65)
+        --write-fixed <out.m3u>        Save a repaired M3U with suggested tvg-ids applied
+        --export-nativetv <out>        Export the EPG-repaired playlist as a .nativetv preset
+        --preset-name <name>           Custom source name inside the .nativetv preset
+        --epg-url <url>                XMLTV EPG URL embedded in the .nativetv preset
+        --json                         Emit machine-readable JSON report
 
   stats <file|url|->
       Summarize channel counts by group, inferred resolution, protocol, and EPG coverage.
@@ -64,6 +71,9 @@ function parseArgs(argv) {
 
   const VALUE_FLAGS = new Set([
     '-o', '--output',
+    '--export-nativetv',
+    '--preset-name',
+    '--epg-url',
     '--dedupe-by',
     '--filter-group',
     '--exclude-group',
@@ -111,14 +121,31 @@ async function cmdValidate(positionals, flags) {
   }
   const strict = Boolean(flags['--strict']);
   const asJson = Boolean(flags['--json']);
+  const exportNativeTvPath = flags['--export-nativetv'] || null;
   const styler = createStyler(Boolean(flags['--no-color']));
 
   const input = await readInputText(target);
   const parsed = parseM3U(input.text, { hasBom: input.hasBom });
   const result = validateM3U(parsed, { strict });
 
+  if (exportNativeTvPath) {
+    const preset = buildNativeTVPreset(input.text, {
+      version: pkg.version,
+      presetName: flags['--preset-name'] || null,
+      sourceInput: input.source,
+      epgUrl: flags['--epg-url'] || null
+    });
+    await writeOutputText(exportNativeTvPath, serializeNativeTVPreset(preset));
+  }
+
   if (asJson) {
-    process.stdout.write(`${JSON.stringify({ source: input.source, ...result }, null, 2)}\n`);
+    process.stdout.write(
+      `${JSON.stringify(
+        { source: input.source, ...(exportNativeTvPath ? { exportedNativeTV: exportNativeTvPath } : {}), ...result },
+        null,
+        2
+      )}\n`
+    );
     return result.valid ? 0 : 1;
   }
 
@@ -159,6 +186,10 @@ async function cmdValidate(positionals, flags) {
     }
   }
 
+  if (exportNativeTvPath) {
+    console.log(`\n${styler.green('✔')} Exported Native IPTV preset to ${styler.bold(exportNativeTvPath)}`);
+  }
+
   return result.valid ? 0 : 1;
 }
 
@@ -168,6 +199,7 @@ async function cmdClean(positionals, flags) {
     throw new Error('Usage: m3u-doctor clean <file|url|-> [-o clean.m3u] [options]');
   }
   const outputPath = flags['-o'] ?? flags['--output'] ?? null;
+  const exportNativeTvPath = flags['--export-nativetv'] || null;
   const asJson = Boolean(flags['--json']);
   const styler = createStyler(Boolean(flags['--no-color']));
 
@@ -196,19 +228,40 @@ async function cmdClean(positionals, flags) {
 
   if (outputPath) {
     await writeOutputText(outputPath, result.output);
-  } else if (!asJson) {
+  }
+  if (exportNativeTvPath) {
+    const preset = buildNativeTVPreset(result.output, {
+      version: pkg.version,
+      presetName: flags['--preset-name'] || null,
+      sourceInput: input.source,
+      epgUrl: flags['--epg-url'] || null
+    });
+    await writeOutputText(exportNativeTvPath, serializeNativeTVPreset(preset));
+  }
+  if (!outputPath && !exportNativeTvPath && !asJson) {
     process.stdout.write(result.output);
     return 0;
   }
 
   if (asJson) {
     process.stdout.write(
-      `${JSON.stringify({ source: input.source, outputPath, stats: result.stats, deadStreams: result.deadStreams }, null, 2)}\n`
+      `${JSON.stringify(
+        {
+          source: input.source,
+          outputPath,
+          ...(exportNativeTvPath ? { exportedNativeTV: exportNativeTvPath } : {}),
+          stats: result.stats,
+          deadStreams: result.deadStreams
+        },
+        null,
+        2
+      )}\n`
     );
     return 0;
   }
 
-  console.log(`${styler.bold('m3u-doctor clean')} ${styler.dim(input.source)} → ${styler.green(outputPath)}`);
+  const destLabel = outputPath || exportNativeTvPath;
+  console.log(`${styler.bold('m3u-doctor clean')} ${styler.dim(input.source)} → ${styler.green(destLabel)}`);
   console.log(`  Input channels      : ${result.stats.inputChannels}`);
   console.log(`  Removed by filter   : ${result.stats.removedByFilter}`);
   console.log(`  Removed by exclude  : ${result.stats.removedByExclude}`);
@@ -218,6 +271,9 @@ async function cmdClean(positionals, flags) {
     console.log(`  Removed dead URLs   : ${result.stats.removedDead}`);
   }
   console.log(`  ${styler.bold('Output channels')}     : ${styler.green(result.stats.outputChannels)}`);
+  if (exportNativeTvPath) {
+    console.log(`  ${styler.green('✔')} Native IPTV preset : ${styler.bold(exportNativeTvPath)}`);
+  }
   return 0;
 }
 
@@ -232,6 +288,7 @@ async function cmdEpgMatch(positionals, flags) {
   }
   const asJson = Boolean(flags['--json']);
   const writeFixedPath = flags['--write-fixed'] || null;
+  const exportNativeTvPath = flags['--export-nativetv'] || null;
   const styler = createStyler(Boolean(flags['--no-color']));
 
   const [m3uInput, xmlInput] = await Promise.all([
@@ -244,11 +301,30 @@ async function cmdEpgMatch(positionals, flags) {
   if (writeFixedPath) {
     await writeOutputText(writeFixedPath, result.fixedM3U);
   }
+  if (exportNativeTvPath) {
+    const preset = buildNativeTVPreset(result.fixedM3U, {
+      version: pkg.version,
+      presetName: flags['--preset-name'] || null,
+      sourceInput: m3uInput.source,
+      epgUrl: flags['--epg-url'] || xmlInput.source
+    });
+    await writeOutputText(exportNativeTvPath, serializeNativeTVPreset(preset));
+  }
 
   if (asJson) {
     const { fixedM3U, ...payload } = result;
     process.stdout.write(
-      `${JSON.stringify({ m3u: m3uInput.source, xmltv: xmlInput.source, wroteFixed: writeFixedPath, ...payload }, null, 2)}\n`
+      `${JSON.stringify(
+        {
+          m3u: m3uInput.source,
+          xmltv: xmlInput.source,
+          wroteFixed: writeFixedPath,
+          ...(exportNativeTvPath ? { exportedNativeTV: exportNativeTvPath } : {}),
+          ...payload
+        },
+        null,
+        2
+      )}\n`
     );
     return 0;
   }
@@ -288,6 +364,9 @@ async function cmdEpgMatch(positionals, flags) {
 
   if (writeFixedPath) {
     console.log(`\n${styler.green('✔')} Wrote EPG-repaired playlist to ${styler.bold(writeFixedPath)}`);
+  }
+  if (exportNativeTvPath) {
+    console.log(`${writeFixedPath ? '' : '\n'}${styler.green('✔')} Exported Native IPTV preset to ${styler.bold(exportNativeTvPath)}`);
   }
 
   return 0;
