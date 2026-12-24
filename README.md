@@ -4,7 +4,7 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](#)
 
-A fast, **zero-dependency** Node.js CLI to **validate, clean, deduplicate, live-probe, analyze, and XMLTV EPG-match** `.m3u` / `.m3u8` playlists locally — built for IPTV, Homelab, Dispatcharr, Threadfin, Plex/Jellyfin Live TV, and Apple TV power users.
+A fast, **zero-dependency** Node.js CLI to **validate, clean, deduplicate, live-probe, analyze, and XMLTV EPG-match** `.m3u` / `.m3u8` playlists locally — built for IPTV, Homelab, Dispatcharr, Threadfin, Plex/Jellyfin Live TV, Apple TV, and Android TV power users.
 
 Everything runs **100% locally** on your machine. Your playlists and credentials never leave your network.
 
@@ -141,11 +141,11 @@ const preset = buildNativeTVPreset(epg.fixedM3U, {
 
 ---
 
-## Works great with Native IPTV for Apple TV, iOS & macOS
+## Works great with Native IPTV (Apple & Android)
 
-Once your playlist and XMLTV EPG are clean, you can load them directly into any strict BYOP player — including **[Native IPTV](https://nativetv.app/)** (Apple TV 4K, iPhone, iPad & Mac — [App Store `id6810691537`](https://apps.apple.com/app/id6810691537)):
+Once your playlist and XMLTV EPG are clean, you can load them directly into any strict BYOP player — including **[Native IPTV](https://nativetv.app/)** on **Apple TV 4K, iPhone, iPad & Mac** ([App Store `id6810691537`](https://apps.apple.com/app/id6810691537)) and **Android, Android TV & Google TV** ([Google Play `com.samuelbinisti.nativeiptv`](https://play.google.com/store/apps/details?id=com.samuelbinisti.nativeiptv)):
 
-- **Zero publisher servers**: playlists and credentials stay in your local Apple Keychain / private E2EE iCloud.
+- **Zero publisher servers**: playlists and credentials stay local on your devices (Apple Keychain / private E2EE iCloud on Apple platforms, plus portable `.nibackup` export/import across Apple and Android / Android TV).
 - **8 unified protocols**: M3U/M3U8 + XMLTV `.gz`, Xtream Codes, Plex, Jellyfin, Emby, SMBv3 NAS, WebDAV, FTP/DLNA.
 - **Need browser-based tools?** Try the 14 free, 100% client-side web utilities at **[nativetv.app/tools/](https://nativetv.app/tools/)** (M3U Validator, Merger & Editor, EPG Matcher, XMLTV Timezone Shifter, HLS Stream Tester, Catch-Up & Timeshift Tester, Apple TV 4K Codec Checker).
 
