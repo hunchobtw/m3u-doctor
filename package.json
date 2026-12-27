@@ -1,6 +1,6 @@
 {
   "name": "m3u-doctor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency CLI to validate, clean, deduplicate, probe, and EPG-match M3U/M3U8 playlists and XMLTV guides.",
   "type": "module",
   "main": "./src/index.mjs",

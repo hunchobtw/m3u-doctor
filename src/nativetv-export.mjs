@@ -73,7 +73,7 @@ function normalizePlaylistM3U(text) {
  */
 export function buildNativeTVPreset(playlistM3U, options = {}) {
   const normalizedM3U = normalizePlaylistM3U(playlistM3U);
-  const version = options.version || '1.0.0';
+  const version = options.version || '1.1.0';
   const createdAt = options.createdAt || new Date().toISOString();
 
   const presetName =
