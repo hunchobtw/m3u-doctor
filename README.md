@@ -147,7 +147,7 @@ Once your playlist and XMLTV EPG are clean, you can load them directly into any 
 
 - **Zero publisher servers**: playlists and credentials stay local on your devices (Apple Keychain / private E2EE iCloud on Apple platforms, plus portable `.nibackup` export/import across Apple and Android / Android TV).
 - **8 unified protocols**: M3U/M3U8 + XMLTV `.gz`, Xtream Codes, Plex, Jellyfin, Emby, SMBv3 NAS, WebDAV, FTP/DLNA.
-- **Need browser-based tools?** Try the 14 free, 100% client-side web utilities at **[nativetv.app/tools/](https://nativetv.app/tools/)** (M3U Validator, Merger & Editor, EPG Matcher, XMLTV Timezone Shifter, HLS Stream Tester, Catch-Up & Timeshift Tester, Apple TV 4K Codec Checker).
+- **Need browser-based tools?** Try the 16 free, 100% client-side web utilities at **[nativetv.app/tools/](https://nativetv.app/tools/)** (M3U Validator, Merger & Editor, EPG Matcher, XMLTV Timezone Shifter, M3U8 & HLS Stream Tester, Catch-Up & Timeshift Tester, Apple TV 4K Codec Checker, [NAS SMBv3/WebDAV URL Builder](https://nativetv.app/tools/nas-smb-url-builder/), and [5-Year Media Player Cost Calculator](https://nativetv.app/tools/player-cost-calculator/)).
 
 *(Strict BYOP: `m3u-doctor` and Native IPTV are media utilities only and never provide, host, or recommend TV channels, streams, or playlists.)*
 
